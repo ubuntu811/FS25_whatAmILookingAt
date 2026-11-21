@@ -154,7 +154,12 @@ local function activeButtons(self)
         end
         for _, action in ipairs(type(extraActions) == "table" and extraActions or {}) do
             if action.label ~= nil and action.callback ~= nil then
-                table.insert(combined, { label = action.label, callback = function(selectedItem) action.callback(selectedItem) end })
+                local label = action.label
+                if type(label) == "function" then                      -- (a label that tells the current state: asked every time the buttons are built)
+                    local ok, text = pcall(label, item)
+                    label = ok and text or "?"
+                end
+                table.insert(combined, { label = label, callback = function(selectedItem) action.callback(selectedItem) end })
             end
         end
         return WailaDebugHubDialog.withGaps(combined)
