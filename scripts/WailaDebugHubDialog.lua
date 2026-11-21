@@ -159,7 +159,7 @@ local function activeButtons(self)
                     local ok, text = pcall(label, item)
                     label = ok and text or "?"
                 end
-                table.insert(combined, { label = label, callback = function(selectedItem) action.callback(selectedItem) end })
+                table.insert(combined, { label = label, group = action.group, instant = action.instant, callback = function(selectedItem) action.callback(selectedItem) end })
             end
         end
         return WailaDebugHubDialog.withGaps(combined)
