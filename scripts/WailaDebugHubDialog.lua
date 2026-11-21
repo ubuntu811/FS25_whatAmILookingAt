@@ -139,15 +139,24 @@ local function activeButtons(self)
         actionCallback = Waila.resolveAreaField(item, "actionCallback")
     end
 
-    if actionLabel ~= nil and actionCallback ~= nil then
+    -- an area (or its type) may also carry a list `actions = { { label = "...", callback = function(area) end }, ... }`: one button each (2026-11-22: the horse auction has one for each of its two rows)
+    local extraActions = item ~= nil and Waila.resolveAreaField(item, "actions") or nil
+    if (actionLabel ~= nil and actionCallback ~= nil) or (type(extraActions) == "table" and #extraActions > 0) then
         local combined = {}
         for _, button in ipairs(buttons) do
             table.insert(combined, button)
         end
-        table.insert(combined, {
-            label = actionLabel,
-            callback = function(selectedItem) Waila.resolveAreaField(selectedItem, "actionCallback")(selectedItem) end,
-        })
+        if actionLabel ~= nil and actionCallback ~= nil then
+            table.insert(combined, {
+                label = actionLabel,
+                callback = function(selectedItem) Waila.resolveAreaField(selectedItem, "actionCallback")(selectedItem) end,
+            })
+        end
+        for _, action in ipairs(type(extraActions) == "table" and extraActions or {}) do
+            if action.label ~= nil and action.callback ~= nil then
+                table.insert(combined, { label = action.label, callback = function(selectedItem) action.callback(selectedItem) end })
+            end
+        end
         return WailaDebugHubDialog.withGaps(combined)
     end
 
