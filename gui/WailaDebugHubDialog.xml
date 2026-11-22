@@ -173,6 +173,8 @@
         <Button profile="waila_hubActionButton" position="0px -494px" id="actionButton12" onClick="onClickAction12" text=""/>
         <Button profile="waila_hubActionButton" position="0px -538px" id="actionButton13" onClick="onClickAction13" text=""/>
         <Button profile="waila_hubActionButton" position="0px -582px" id="actionButton14" onClick="onClickAction14" text=""/>
+        <Button profile="waila_hubActionButton" position="0px -626px" id="actionButton15" onClick="onClickAction15" text=""/>
+        <Button profile="waila_hubActionButton" position="0px -670px" id="actionButton16" onClick="onClickAction16" text=""/>
         <!-- The picture of a terrain layer inside the left padding of a button, for buttons that carry a layerId (IW: the layers of a type) -->
         <TerrainLayer profile="waila_hubButtonIcon" id="buttonIcon1" position="6px -12px"/>
         <TerrainLayer profile="waila_hubButtonIcon" id="buttonIcon2" position="6px -56px"/>
@@ -188,6 +190,8 @@
         <TerrainLayer profile="waila_hubButtonIcon" id="buttonIcon12" position="6px -496px"/>
         <TerrainLayer profile="waila_hubButtonIcon" id="buttonIcon13" position="6px -540px"/>
         <TerrainLayer profile="waila_hubButtonIcon" id="buttonIcon14" position="6px -584px"/>
+        <TerrainLayer profile="waila_hubButtonIcon" id="buttonIcon15" position="6px -628px"/>
+        <TerrainLayer profile="waila_hubButtonIcon" id="buttonIcon16" position="6px -672px"/>
         <!-- Opacity selector (base-game arrow selector, left arrow / value / right arrow), shown by
              tabs that define getOpacity / setOpacity (Map layers), in the fourth button slot (44 px pitch: fourteen slots), as wide as the buttons, its title indented to where their labels start -->
         <Text profile="waila_hubOpacityTitle" id="opacityTitle" position="53px -145px" text="OPACITY"/>
