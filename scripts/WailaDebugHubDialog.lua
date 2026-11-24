@@ -33,7 +33,7 @@ WailaDebugHubDialog = {}
 local WailaDebugHubDialog_mt = Class(WailaDebugHubDialog, ScreenElement)
 
 WailaDebugHubDialog.GUI_NAME = "WailaDebugHubDialog"
-WailaDebugHubDialog.MAX_ACTION_BUTTONS = 16
+WailaDebugHubDialog.MAX_ACTION_BUTTONS = 20
 
 local function log(formatString, ...)
     Logging.info("[WhatAmILookingAt] [DebugHub] " .. formatString, ...)
@@ -560,6 +560,10 @@ function WailaDebugHubDialog:onClickAction13() runAction(self, 13) end
 function WailaDebugHubDialog:onClickAction14() runAction(self, 14) end
 function WailaDebugHubDialog:onClickAction15() runAction(self, 15) end
 function WailaDebugHubDialog:onClickAction16() runAction(self, 16) end
+function WailaDebugHubDialog:onClickAction17() runAction(self, 17) end
+function WailaDebugHubDialog:onClickAction18() runAction(self, 18) end
+function WailaDebugHubDialog:onClickAction19() runAction(self, 19) end
+function WailaDebugHubDialog:onClickAction20() runAction(self, 20) end
 
 -- Auto-reverts "Done" back to its normal label after DONE_DISPLAY_MS.
 function WailaDebugHubDialog:update(dt)
