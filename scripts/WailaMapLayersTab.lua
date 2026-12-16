@@ -58,6 +58,12 @@ local function describeDetection(layer)
         return "WATER planes above the terrain (digging a pond shows up)"
     elseif layer == "trail" then
         return "worn dirt / gravel"
+    elseif layer == "recorded" then
+        return "the roads you drove and recorded (dashed lines)"
+    elseif layer == "splines" then
+        return "the map's own traffic splines (dashed lines)"
+    elseif layer == "quests" then
+        return "our contract markers (needs Ecosphere)"
     end
     return "building + tall static colliders"
 end

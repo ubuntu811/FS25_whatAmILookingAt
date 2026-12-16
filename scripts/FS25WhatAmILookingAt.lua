@@ -91,6 +91,7 @@ function FS25WhatAmILookingAt:setupComponents()
     -- Per-savegame look of the map layers (colours, opacity, visibility); must
     -- be loaded before the tracer restores/draws its overlays below.
     WailaMapSettings.load()
+    WailaPathAreas.setup()                 -- (before the load: loaded paths become declared areas)
     WailaPathStore.load()
 
     -- Real GUI screen registration -- g_gui:loadGui(xmlPath, name,
@@ -184,7 +185,6 @@ function FS25WhatAmILookingAt:setupComponents()
 
     registerActionTab("foliage", "Foliage", {
         { label = "Dump foliage catalog for this map", run = function() mod:onDumpFoliageCatalog() end },
-        { label = "Place foliage test rig", run = function() mod:onPlaceFoliageTestRig() end },
     })
 
     registerActionTab("field", "Field", {
@@ -215,7 +215,20 @@ function FS25WhatAmILookingAt:setupComponents()
         label = "Declared Areas",
         icon = Utils.getFilename("gui/icons/declared-areas.dds", FS25WhatAmILookingAt.MOD_DIRECTORY),
         getItems = Waila.getAllAreas,
-        describeItem = function(area) return area.type, describeAreaPosition(area) end,
+        describeItem = function(area) return area.label or area.type, describeAreaPosition(area) end,
+        -- the little map bottom right: a path's points (the other recorded paths thin behind it)
+        getItemMap = function(area)
+            if area.line == nil or area.line.points == nil then return nil end
+            local others, roads = {}, {}
+            for _, path in ipairs(WailaPathStore.getAll()) do
+                if WailaPathAreas.isListed(path) and path.kind == "recorded" and path.id ~= area.pathId then
+                    others[#others + 1] = path.points
+                elseif path.transient and path.kind ~= "recorded" then
+                    roads[#roads + 1] = path.points          -- (the map's own road splines, as the big map draws them)
+                end
+            end
+            return { points = area.line.points, others = others, roads = roads }
+        end,
         -- Runs the area's own cleanup (if it or its type registered one,
         -- e.g. the foliage test rig clearing what it placed) before
         -- unregistering it -- Delete used to only remove WAILA's own
@@ -234,7 +247,10 @@ function FS25WhatAmILookingAt:setupComponents()
                 deleteCallback(area)
             end
             Waila.unregisterArea(area)
-        end } },
+        end },
+            { label = "Show on map", callback = function(area) WailaPathAreas.showOnMap(area) end, instant = true },
+            { label = "Path lines on / off", callback = function() WailaPathAreas.toggleLines() end, instant = true },
+        },
     })
 
     -- Map layers tab: colour / opacity / visibility per layer, see WailaMapLayersTab.lua
@@ -269,6 +285,7 @@ function FS25WhatAmILookingAt:setupComponents()
     g_currentMission.wailaTrailTracer = WailaTrailTracer
     -- paths (recorded drives, imported roads ...): see WailaPathStore.lua
     g_currentMission.wailaPaths = WailaPathStore
+    g_currentMission.wailaMapSettings = WailaMapSettings          -- (Ecosphere reads the quest markers' colour)
 
     -- Restores the trail overlay from <savegame>/wailaTrail.xml (if one
     -- exists) -- same spot fieldIndex:start() calls its own loadFromXML
@@ -482,15 +499,6 @@ end
 -- These four all act at the current crosshair target (self.current.hit,
 -- already continuously maintained by the point raycast every frame) -
 -- unlike their original IW versions, no fresh raycast needed here.
-function FS25WhatAmILookingAt:onPlaceFoliageTestRig()
-    if self.current == nil or self.current.hit == nil then
-        log("[TestRig] No current terrain target")
-        return
-    end
-
-    self.debugTools:placeFoliageTestRig(self.current.hit.x, self.current.hit.z)
-end
-
 function FS25WhatAmILookingAt:onDumpTerrainLayers()
     self.debugTools:dumpTerrainLayers()
 end
@@ -598,6 +606,9 @@ function FS25WhatAmILookingAt:update(dt)
     if Waila.debugFieldTracing then
         Waila.drawDebugAreas()
     end
+
+    -- paths: the map hand-over of Show on map, the dashed lines when switched on (nothing else per frame)
+    WailaPathAreas.update(dt)
 
     -- Draws only the ONE field boundary the player is currently in/near
     -- (via WailaFieldIndex:getEntry, the same lookup the HUD's own

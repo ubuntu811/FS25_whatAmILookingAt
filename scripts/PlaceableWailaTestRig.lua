@@ -16,7 +16,7 @@ function PlaceableWailaTestRig.prerequisitesPresent(specializations)
 end
 
 function PlaceableWailaTestRig.registerFunctions(placeableType)
-    SpecializationUtil.registerFunction(placeableType, "startPlacementCheck", PlaceableWailaTestRig.startPlacementCheck)
+    SpecializationUtil.registerOverwrittenFunction(placeableType, "startPlacementCheck", PlaceableWailaTestRig.startPlacementCheck)          -- ("placement" has it already: plain registering is refused)
 end
 
 function PlaceableWailaTestRig.registerEventListeners(placeableType)
@@ -90,31 +90,11 @@ function PlaceableWailaTestRig:onPostFinalizePlacement()
     end
 end
 
--- No visible mesh at all in testRig.i3d (bare TransformGroup), so the
+-- The placeable itself is a small base-game signpost at the grid's first (empty) cell: solid, so construction mode can point at it and remove it.
 -- engine's own standard construction preview has nothing to render --
--- real complaint, confirmed: no way to see where the ~31x(2*numLayers)m
--- grid will actually land before committing.
---
--- startPlacementCheck is the real, confirmed hook for this -- an empty
--- override stub in the base PlaceablePlacement specialization
--- (SpecializationUtil.registerFunction'd there, meaning our own
--- registerFunctions below correctly replaces it since this
--- specialization is declared after "placement" in modDesc.xml's type
--- list), called every single frame during the live mouse-follow preview
--- by ConstructionBrushPlaceable:updatePlaceablePosition() -- confirmed
--- via decompiled source, not guessed -- with the exact live cursor
--- x/y/z/rotY, before any snapping/overlap checks. Only fires pre-
--- finalize, never after, so no separate "stop drawing once placed" logic
--- needed -- the real terrain border painted on finalize is the
--- permanent visual from then on.
---
--- getTestRigBorderCorners reuses the exact same 4 points the real
--- border painting uses (see WailaDebugTools.lua), so the preview can
--- never drift out of sync with what actually gets painted on finalize.
--- drawDebugLine directly (not a DebugUtil wrapper) -- same real,
--- confirmed-working primitive WailaDeclaredArea:drawDebug already uses
--- for its own box outlines.
-function PlaceableWailaTestRig:startPlacementCheck(x, y, z, rotY)
+-- the outline while placing (the grid is large: see where it lands). Called every frame of the construction preview.
+function PlaceableWailaTestRig:startPlacementCheck(superFunc, x, y, z, rotY)
+    superFunc(self, x, y, z, rotY)
     local debugTools = g_currentMission.wailaDebugTools
     if debugTools == nil then
         return

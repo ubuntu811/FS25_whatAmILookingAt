@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+. "$HOME/fs25_tools/deploy_guard.sh" "$@"          # one deploy at a time + holds + ledger (~/fs25_tools/deploy_ctl.sh status)
 
 # Exit immediately if any command fails
 set -e

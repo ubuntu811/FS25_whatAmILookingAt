@@ -203,6 +203,7 @@ end
 --   buttons = { { label = "...", callback = function(item) ... end }, ... },
 --   getItemLayer = function(item) return terrainLayerId end,   -- optional: the row shows that terrain layer's own texture (the game's TerrainLayer element) instead of the colour chip
 --   getItemPreview = function(item) return { cols = 8, rows = 8, layers = { terrainLayerId or false, ... } } end,   -- optional: a mosaic of 8 x 8 layer pictures for the row (an assembly of layers), row by row; wins over getItemLayer
+--   getItemMap = function(item) return { points = { {x, z}, ... }, others = {...}, roads = {...} } end,   -- optional: a little map bottom right (the game's map picture cut to the points, the others thin behind)
 --   onBack = function() return true end,   -- optional: Back / ESC goes up one level inside the tab; return true when it did (the hub stays open), false at the top (the hub closes)
 --   onDoubleClick = function(item) ... end,   -- optional: a double click on a row (its default action); tabs without it ignore double clicks
 --   getButtons = function(item) return { { label, callback, instant, layerId = terrainLayerId }, ... } end,   -- layerId (optional): the layer's picture is shown left of the button   -- optional: the buttons of the SELECTED row (up to 11), instead of the fixed list

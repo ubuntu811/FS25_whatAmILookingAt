@@ -494,6 +494,130 @@ function WailaDebugHubDialog:updateBigPreview()
     end
 end
 
+-- ===== the little map (tabs that define getItemMap(item) -> { points = { {x, z}, ... } }, e.g. a recorded path) =====
+-- Drawn after the dialog itself, in the free space bottom right (hers 12-06: "can i just have little map preview there"): the game's own map picture cut to the way (UVs), the other
+-- recorded paths thin, this one thick, green start and red end. Cost: a few hundred small rectangles a frame while such a row is selected, nothing otherwise.
+WailaDebugHubDialog.MINI = { x0 = 0.7176, y0 = 0.1566, x1 = 0.9432, y1 = 0.5014 }          -- screen units (0..1, y up): the box she marked
+WailaDebugHubDialog.MINI_MARGIN = 1.35          -- the cut shows this much more than the way's box
+WailaDebugHubDialog.MINI_MIN_SPAN = 150         -- metres: a short way is not zoomed in further than this
+WailaDebugHubDialog.MINI_DOT_PX = 3
+WailaDebugHubDialog.MINI_MAX_DOTS = 3000
+WailaDebugHubDialog.MINI_MAX_ROAD_DOTS = 4000
+local boxCache = setmetatable({}, { __mode = "k" })          -- a spline's box, worked out once
+
+-- Pure: the world window { minX, minZ, maxX, maxZ } for a box of points, cut to the picture's shape (aspect = width / height) and enlarged by margin
+function WailaDebugHubDialog.miniWindow(minX, minZ, maxX, maxZ, aspect, margin, minSpan)
+    local spanX = math.max((maxX - minX) * margin, minSpan)
+    local spanZ = math.max((maxZ - minZ) * margin, minSpan)
+    if spanX / spanZ < aspect then spanX = spanZ * aspect else spanZ = spanX / aspect end
+    local cx, cz = (minX + maxX) / 2, (minZ + maxZ) / 2
+    return cx - spanX / 2, cz - spanZ / 2, cx + spanX / 2, cz + spanZ / 2
+end
+
+local function miniPixel()
+    if WailaDebugHubDialog.pixel == nil and not WailaDebugHubDialog.pixelFailed then
+        local ok, overlay = pcall(createImageOverlay, FS25WhatAmILookingAt.MOD_DIRECTORY .. "gui/pixel.dds")
+        if ok and overlay ~= nil and overlay ~= 0 then WailaDebugHubDialog.pixel = overlay else WailaDebugHubDialog.pixelFailed = true end
+    end
+    return WailaDebugHubDialog.pixel
+end
+
+local function miniMapPicture()
+    local ok, map = pcall(function() return g_currentMission.hud:getIngameMap() end)
+    if not ok or map == nil or map.mapOverlay == nil or map.mapOverlay.filename == nil or map.worldSizeX == nil then return nil end
+    if WailaDebugHubDialog.mapPicture == nil or WailaDebugHubDialog.mapPictureFile ~= map.mapOverlay.filename then
+        local made, overlay = pcall(createImageOverlay, map.mapOverlay.filename)
+        if not made or overlay == nil or overlay == 0 then return nil end
+        WailaDebugHubDialog.mapPicture, WailaDebugHubDialog.mapPictureFile = overlay, map.mapOverlay.filename
+    end
+    return WailaDebugHubDialog.mapPicture, map
+end
+
+function WailaDebugHubDialog:drawMiniMap()
+    local tab = self:getActiveTab()
+    local item = self.selectedItem
+    if tab == nil or item == nil or tab.getItemMap == nil then return end
+    local ok, view = pcall(tab.getItemMap, item)
+    if not ok or view == nil or view.points == nil or #view.points == 0 then return end
+    local pixel = miniPixel()
+    if pixel == nil then return end
+    local M = WailaDebugHubDialog.MINI
+    local w, h = M.x1 - M.x0, M.y1 - M.y0
+    local minX, minZ, maxX, maxZ = math.huge, math.huge, -math.huge, -math.huge
+    for _, p in ipairs(view.points) do
+        minX, minZ, maxX, maxZ = math.min(minX, p[1]), math.min(minZ, p[2]), math.max(maxX, p[1]), math.max(maxZ, p[2])
+    end
+    local aspect = (w * g_screenWidth) / (h * g_screenHeight)
+    local wx0, wz0, wx1, wz1 = WailaDebugHubDialog.miniWindow(minX, minZ, maxX, maxZ, aspect, WailaDebugHubDialog.MINI_MARGIN, WailaDebugHubDialog.MINI_MIN_SPAN)
+
+    setOverlayColor(pixel, 0, 0, 0, 0.9)
+    renderOverlay(pixel, M.x0 - 0.002, M.y0 - 0.003, w + 0.004, h + 0.006)
+    local picture, map = miniMapPicture()
+    if picture ~= nil then
+        local function uv(x, z)
+            return (x + map.worldCenterOffsetX) / map.worldSizeX * map.mapExtensionScaleFactor + map.mapExtensionOffsetX,
+                   1 - ((z + map.worldCenterOffsetZ) / map.worldSizeZ * map.mapExtensionScaleFactor + map.mapExtensionOffsetZ)
+        end
+        local u0, v0 = uv(wx0, wz1)          -- bottom left of the window (south-west)
+        local u1, v1 = uv(wx1, wz0)          -- top right (north-east)
+        setOverlayUVs(picture, u0, v0, u0, v1, u1, v0, u1, v1)
+        setOverlayColor(picture, 1, 1, 1, 1)
+        renderOverlay(picture, M.x0, M.y0, w, h)
+    end
+
+    local function toScreen(x, z) return M.x0 + (x - wx0) / (wx1 - wx0) * w, M.y0 + (wz1 - z) / (wz1 - wz0) * h end
+    local dotW, dotH = WailaDebugHubDialog.MINI_DOT_PX / g_screenWidth, WailaDebugHubDialog.MINI_DOT_PX / g_screenHeight
+    local budget = WailaDebugHubDialog.MINI_MAX_DOTS
+    local function line(points, r, g, b, a, dw, dh)
+        setOverlayColor(pixel, r, g, b, a)
+        for i = 1, #points - 1 do
+            local ax, ay = toScreen(points[i][1], points[i][2])
+            local bx, by = toScreen(points[i + 1][1], points[i + 1][2])
+            if not ((ax < M.x0 and bx < M.x0) or (ax > M.x1 and bx > M.x1) or (ay < M.y0 and by < M.y0) or (ay > M.y1 and by > M.y1)) then
+                local px = math.sqrt(((bx - ax) * g_screenWidth) ^ 2 + ((by - ay) * g_screenHeight) ^ 2)
+                local steps = math.max(1, math.floor(px / 2))
+                for k = 0, steps do
+                    local x, y = ax + (bx - ax) * k / steps, ay + (by - ay) * k / steps
+                    if x >= M.x0 and x <= M.x1 - dw and y >= M.y0 and y <= M.y1 - dh then
+                        renderOverlay(pixel, x - dw / 2, y - dh / 2, dw, dh)
+                        budget = budget - 1
+                        if budget <= 0 then return end
+                    end
+                end
+            end
+        end
+    end
+    -- the map's own road splines first (light blue, as on the big map), own dot budget, only those whose box touches the window
+    local keep = budget
+    budget = WailaDebugHubDialog.MINI_MAX_ROAD_DOTS
+    for _, road in ipairs(view.roads or {}) do
+        local box = boxCache[road]
+        if box == nil then box = WailaPathStore.bounds(road) or false; boxCache[road] = box end
+        if box and box.maxX >= wx0 and box.minX <= wx1 and box.maxZ >= wz0 and box.minZ <= wz1 then line(road, 0.35, 0.8, 1, 0.75, dotW, dotH) end
+        if budget <= 0 then break end
+    end
+    budget = keep
+    for _, other in ipairs(view.others or {}) do line(other, 1, 0.5, 0.05, 0.7, dotW, dotH) end          -- the other recorded paths, thin and orange
+    line(view.points, 1, 0.2, 0.9, 1, dotW * 1.7, dotH * 1.7)                                           -- this one, thick and magenta (as on the big map)
+    local sx, sy = toScreen(view.points[1][1], view.points[1][2])
+    local ex, ey = toScreen(view.points[#view.points][1], view.points[#view.points][2])
+    local mw, mh = 9 / g_screenWidth, 9 / g_screenHeight
+    setOverlayColor(pixel, 0.1, 0.9, 0.2, 1)
+    renderOverlay(pixel, sx - mw / 2, sy - mh / 2, mw, mh)
+    setOverlayColor(pixel, 0.95, 0.15, 0.1, 1)
+    renderOverlay(pixel, ex - mw / 2, ey - mh / 2, mw, mh)
+    setOverlayColor(pixel, 1, 1, 1, 1)
+end
+
+function WailaDebugHubDialog:draw()
+    WailaDebugHubDialog:superClass().draw(self)
+    local ok, err = pcall(self.drawMiniMap, self)
+    if not ok and not WailaDebugHubDialog.miniFailed then
+        WailaDebugHubDialog.miniFailed = true
+        log("little map failed: %s", tostring(err))
+    end
+end
+
 function WailaDebugHubDialog:onListHighlightChanged(list, section, index)
     if list ~= self.itemList then
         return

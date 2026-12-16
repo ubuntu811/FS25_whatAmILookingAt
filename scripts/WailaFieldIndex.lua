@@ -771,6 +771,7 @@ function WailaFieldIndex:saveToXML()
     for _, index in pairs(Waila.indices) do
         if index.className == WailaAreaIndex.MARKER then
             for _, area in ipairs(index:getAll()) do
+              if not area.transient then                -- (paths are saved by WailaPathStore)
                 local areaKey = string.format("waila.declaredAreas.area(%d)", areaIndex)
                 areaIndex = areaIndex + 1
                 xmlFile:setString(areaKey .. "#type", area.type)
@@ -790,6 +791,7 @@ function WailaFieldIndex:saveToXML()
                     xmlFile:setString(entryKey .. "#key", metaKey)
                     xmlFile:setString(entryKey .. "#value", tostring(value))
                 end
+              end
             end
         end
     end

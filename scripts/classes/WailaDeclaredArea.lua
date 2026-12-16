@@ -45,10 +45,31 @@ function WailaDeclaredArea.new(data)
     -- whatever it actually placed in the world (foliage, in the test
     -- rig's case). nil for an area with nothing to clean up.
     self.deleteCallback = data.deleteCallback
+    -- Optional: a line area (a recorded path): line = { points = { {x, z}, ... }, halfWidth = m }; box then holds its bounds (a cheap first test)
+    self.line = data.line
+    -- Optional: the row text in the Declared Areas tab (default: the type)
+    self.label = data.label
+    -- Optional: true when the owner keeps the area itself (paths: wailaPaths.xml), so waila.xml does not save it too
+    self.transient = data.transient == true
+    self.pathId = data.pathId
     return self
 end
 
 function WailaDeclaredArea:getIsPosInside(x, z)
+    if self.line ~= nil then
+        local box, margin = self.box, self.line.halfWidth or 2
+        if box ~= nil and (x < box.minX - margin or x > box.maxX + margin or z < box.minZ - margin or z > box.maxZ + margin) then
+            return false
+        end
+        -- (the area tracker asks every frame: the line is walked again only after the point has moved half a metre)
+        local last = self.lastQuery
+        if last ~= nil and math.abs(x - last[1]) < 0.5 and math.abs(z - last[2]) < 0.5 then
+            return last[3]
+        end
+        local inside = WailaPathStore.distanceToLine(self.line.points, x, z) <= margin
+        self.lastQuery = { x, z, inside }
+        return inside
+    end
     if self.polygon ~= nil then
         return WailaUtil.getIsPosInsidePolygon(self.polygon, x, z)
     end
@@ -88,6 +109,9 @@ end
 -- same per-edge loop over self.polygon's points instead, not built until
 -- something needs it.
 function WailaDeclaredArea:drawDebug(r, g, b)
+    if self.line ~= nil then
+        return                                  -- (paths: WailaPathAreas draws them, dashed, near the player only)
+    end
     if self.box == nil then
         return
     end

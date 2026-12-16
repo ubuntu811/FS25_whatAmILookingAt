@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="corrugated_iron" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="FS25_whatAmILookingAt tools/prefabs/corrugated.py" version="1"/>
+  </Asset>
+  <Materials>
+    <Material name="metal" materialId="1" diffuseColor="0.50 0.53 0.57 1" specularColor="0.55 0.55 0.55"/>
+    <Material name="metal2" materialId="2" diffuseColor="0.40 0.42 0.46 1" specularColor="0.6 0.6 0.6"/>
+  </Materials>
+  <Shapes externalShapesFile="corrugated_iron.i3d.shapes">
+  </Shapes>
+  <Scene>
+    <Shape name="sheetLight" shapeId="1" materialIds="1" castsShadows="true" receiveShadows="true" nodeId="1"/>
+    <Shape name="sheetDark" translation="1 0 0" shapeId="2" materialIds="2" castsShadows="true" receiveShadows="true" nodeId="2"/>
+  </Scene>
+</i3D>

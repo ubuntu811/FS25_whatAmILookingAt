@@ -27,10 +27,10 @@
         </brush>
         <canBeSold>true</canBeSold>
         <showInStore>true</showInStore>
-        <filename>i3d/testRig.i3d</filename>
+        <filename>$data/placeables/brandless/decoration/playGround/sunflowerWaySign.i3d</filename>
     </storeData>
 
     <base>
-        <filename>i3d/testRig.i3d</filename>
+        <filename>$data/placeables/brandless/decoration/playGround/sunflowerWaySign.i3d</filename>
     </base>
 </placeable>

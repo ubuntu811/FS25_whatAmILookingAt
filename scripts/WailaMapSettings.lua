@@ -15,8 +15,8 @@
 WailaMapSettings = {}
 
 WailaMapSettings.FILENAME = "wailaMapSettings.xml"
-WailaMapSettings.LAYERS = { "water", "forest", "tree", "trail", "road", "building" }
-WailaMapSettings.LABELS = { water = "Water", forest = "Forest", tree = "Trees", trail = "Trails", road = "Roads", building = "Buildings" }
+WailaMapSettings.LAYERS = { "water", "forest", "tree", "trail", "road", "building", "recorded", "splines", "quests" }
+WailaMapSettings.LABELS = { water = "Water", forest = "Forest", tree = "Trees", trail = "Trails", road = "Roads", building = "Buildings", recorded = "Recorded roads", splines = "Map road lines", quests = "Quest markers" }
 WailaMapSettings.ALPHA_STEP = 0.1
 WailaMapSettings.MIN_ALPHA = 0.05
 
@@ -27,6 +27,9 @@ local DEFAULTS = {
     trail = { color = { 0.15, 0.15, 0.15 }, alpha = 0.5, visible = true },
     road = { color = { 0.12, 0.12, 0.12 }, alpha = 1.0, visible = true },
     building = { color = { 0.55, 0.5, 0.45 }, alpha = 1.0, visible = true },
+    recorded = { color = { 1, 0.5, 0.05 }, alpha = 0.5, visible = true },          -- (hers 12-11: the lines toned down)
+    splines = { color = { 1, 0.1, 0.85 }, alpha = 0.3, visible = true },
+    quests = { color = { 0.8, 0.01, 0.01 }, alpha = 1.0, visible = true },          -- (the contract markers of our mods, drawn by Ecosphere)
 }
 
 local function log(formatString, ...)

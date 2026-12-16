@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="93">
     <author>ubuntu811</author>
-    <version>1.2.0.0</version>
+    <version>1.3.0.0</version>
     <title>
         <en>What Am I Looking At?</en>
         <de>What Am I Looking At?</de>
@@ -38,6 +38,7 @@
         <sourceFile filename="scripts/WailaMapSettings.lua" />
         <sourceFile filename="scripts/WailaMapLayersTab.lua" />
         <sourceFile filename="scripts/WailaPathStore.lua" />
+        <sourceFile filename="scripts/WailaPathAreas.lua" />
         <sourceFile filename="scripts/WailaTrailTracer.lua" />
         <sourceFile filename="scripts/WailaLayerScan.lua" />
         <sourceFile filename="scripts/WailaFieldIndex.lua" />

@@ -88,7 +88,7 @@ g_currentMission.wailaTrailTracer = { recolorOverlays = function() recolored = r
 dofile("scripts/WailaMapLayersTab.lua")
 local Tab = WailaMapLayersTab
 local items = Tab.getItems()
-check("six layer rows, water first (bottom of the draw order), trees after forest", #items == 6 and items[1].layer == "water" and items[3].layer == "tree" and items[6].layer == "building")
+check("nine layer rows, water first (bottom of the draw order), trees after forest, the lines and quest markers last", #items == 9 and items[1].layer == "water" and items[3].layer == "tree" and items[6].layer == "building" and items[7].layer == "recorded" and items[8].layer == "splines" and items[9].layer == "quests")
 Tab.onColorPicked(Tab, 1, { layer = "road", index = 3 }, nil)
 local first = Tab.swatches()[1]
 check("list swatch 1 becomes the road colour", math.abs(S.get("road").color[1] - first[1]) < 1e-6)

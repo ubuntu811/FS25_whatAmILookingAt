@@ -60,7 +60,7 @@ function WailaAreaTracker:update(dt)
                 -- areaEntered), so "did WAILA actually fire this" needs
                 -- to be independently confirmable from "did the
                 -- subscriber handle it correctly".
-                log("[AreaTracker] firing AREA_ENTERED type='%s'", tostring(typeName))
+                WailaConfig.debug("[AreaTracker] firing AREA_ENTERED type='%s'", tostring(typeName))
                 g_messageCenter:publish(WailaAreaTracker.AREA_ENTERED, typeName, match)
             end
         end
@@ -68,7 +68,7 @@ function WailaAreaTracker:update(dt)
 
     for typeName, area in pairs(self.currentAreas) do
         if newAreas[typeName] == nil then
-            log("[AreaTracker] firing AREA_LEFT type='%s'", tostring(typeName))
+            WailaConfig.debug("[AreaTracker] firing AREA_LEFT type='%s'", tostring(typeName))
             g_messageCenter:publish(WailaAreaTracker.AREA_LEFT, typeName, area)
         end
     end

@@ -69,6 +69,12 @@ if you want something to point the inspector at.
 
 Topics on the left, the rows of the topic in the middle, the buttons of the selected row in a column of their own (14 slots of 44 px; its labels start 65 px right of the list, the same margin the list text has on its left). A tab marks related buttons with `button.group` (any value); where the group changes the hub leaves one empty slot, so a row of ten buttons reads as three or four blocks (IW's Textures and Foliage sets tabs do; a button without a group, like every older tab's, stays where it was). A button with a `layerId` shows that layer's picture inside its left padding. The picture of a row (a texture set's 8 x 8 preview, or one layer) sits bottom right in a light frame, its left edge on the button labels and above the footer bar. A tab can also give `getItemImage(item)` -> a picture file (a `$data/...` path is fine): that picture takes the place of the terrain picture when the row has none (IW's Foliage sets tab shows the game's store icon of a plant, on a black tile instead of the light frame).
 
+## Recorded paths
+
+WAILA keeps a store of paths (lines with a width) other mods can write to and follow, published as `g_currentMission.wailaPaths`: [FS25_RoadFollow](https://github.com/ubuntu811/FS25_RoadFollow) records the road you drive into it and steers along it. Paths are saved with the game (`wailaPaths.xml` in the savegame) and smoothed; a recording that starts at the end of an earlier one carries it on.
+
+In the hub each recording is a declared area of type "path": **Delete** removes it, **Show on map** opens the big map on it, **Path lines on / off** (console `wailaPathLines`) draws them in the world. They also show on the map and the minimap. `wailaPathSmooth` irons the jitters out of paths stored earlier.
+
 ## Map scan
 
 WAILA can scan any map without knowing it in advance and draw water, forest, single
